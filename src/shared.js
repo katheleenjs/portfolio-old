@@ -46,41 +46,58 @@
         return !!el.closest("[data-i18n-skip]");
     }
 
-    function translateTextNodes() {
-        var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-        var node;
+    function translateTextNode(node) {
+        if (skipped(node)) return;
+        var original = textOriginals.get(node);
 
-        while ((node = walker.nextNode())) {
-            if (skipped(node)) continue;
+        if (original === undefined) {
+            if (!node.nodeValue.trim()) return;
+            original = node.nodeValue;
+            textOriginals.set(node, original);
+        }
 
-            var original = textOriginals.get(node);
+        if (lang === "pt") {
+            node.nodeValue = original;
+            return;
+        }
 
-            if (original === undefined) {
-                if (!node.nodeValue.trim()) continue;
-                original = node.nodeValue;
-                textOriginals.set(node, original);
-            }
-
-            if (lang === "pt") {
-                node.nodeValue = original;
-                continue;
-            }
-
-            var translated = dict[lang] && dict[lang][norm(original)];
-            if (translated) {
-                var lead = original.match(/^\s*/)[0];
-                var trail = original.match(/\s*$/)[0];
-                node.nodeValue = lead + translated + trail;
-            } else {
-                node.nodeValue = original;
-            }
+        var translated = dict[lang] && dict[lang][norm(original)];
+        if (translated) {
+            var lead = original.match(/^\s*/)[0];
+            var trail = original.match(/\s*$/)[0];
+            node.nodeValue = lead + translated + trail;
+        } else {
+            node.nodeValue = original;
         }
     }
 
-    function translateAttributes() {
-        var selector = ATTRS.map(function (a) { return "[" + a + "]"; }).join(",");
+    function translateTextNodes(container) {
+        container = container || document.body;
+        if (container.nodeType === Node.TEXT_NODE) {
+            translateTextNode(container);
+            return;
+        }
 
-        document.body.querySelectorAll(selector).forEach(function (el) {
+        var walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+        var node;
+
+        while ((node = walker.nextNode())) {
+            translateTextNode(node);
+        }
+    }
+
+    function translateAttributes(container) {
+        container = container || document.body;
+        var selector = ATTRS.map(function (a) { return "[" + a + "]"; }).join(",");
+        var elements = [];
+        if (container.nodeType === Node.ELEMENT_NODE && container.matches(selector)) {
+            elements.push(container);
+        }
+        if (container.querySelectorAll) {
+            elements = elements.concat(Array.prototype.slice.call(container.querySelectorAll(selector)));
+        }
+
+        elements.forEach(function (el) {
             if (el.closest("[data-i18n-skip]")) return;
 
             var saved = attrOriginals.get(el);
@@ -112,6 +129,14 @@
     function updateLangButtons() {
         document.querySelectorAll("[data-lang]").forEach(function (btn) {
             btn.setAttribute("aria-pressed", String(btn.getAttribute("data-lang") === lang));
+        });
+    }
+
+    function updateCurrentYear() {
+        var year = new Date().getFullYear();
+        document.querySelectorAll("[data-current-year]").forEach(function (el) {
+            el.textContent = String(year);
+            el.setAttribute("datetime", String(year));
         });
     }
 
@@ -159,11 +184,12 @@
             "aria-label",
             t(isLight ? "Ativar modo noturno" : "Ativar modo claro")
         );
-        themeBtn.setAttribute("aria-pressed", String(!isLight));
+        themeBtn.setAttribute("aria-pressed", String(isLight));
     }
 
     function setTheme(theme, persist) {
         root.setAttribute("data-theme", theme);
+        if (document.body) document.body.classList.toggle("light", theme === "light");
         if (persist) write("theme", theme);
 
         var meta = document.querySelector('meta[name="theme-color"]');
@@ -176,9 +202,11 @@
     /* ---------------------------------------------------------
        MENU MOBILE, NAVBAR E LINK ATIVO
     --------------------------------------------------------- */
-    var menu = document.getElementById("sh-menu");
+    var menu = document.getElementById("sh-menu") || document.getElementById("nav-menu");
     var menuBtn = document.querySelector("[data-sh-menu-toggle]");
     var nav = document.querySelector(".sh-nav");
+    var menuContainer = menuBtn && (menuBtn.closest(".sh-nav") || menuBtn.closest(".header")) ||
+        (menu && (menu.closest(".sh-nav") || menu.closest(".header")));
 
     function updateMenuLabel() {
         if (!menuBtn || !menu) return;
@@ -212,7 +240,8 @@
         });
 
         document.addEventListener("click", function (e) {
-            if (menu.classList.contains("open") && !e.target.closest(".sh-nav")) setMenu(false);
+            if (menu.classList.contains("open") && menuContainer &&
+                !menuContainer.contains(e.target) && !menuBtn.contains(e.target)) setMenu(false);
         });
     }
 
@@ -224,13 +253,20 @@
     }
 
     function initActiveLink() {
-        var links = Array.prototype.slice.call(document.querySelectorAll(".sh-menu a"));
+        var links = menu ? Array.prototype.slice.call(menu.querySelectorAll("a")) : [];
         if (!links.length) return;
 
         var isHome = document.body.hasAttribute("data-sh-home");
+        var sections = links
+            .map(function (a) {
+                var href = a.getAttribute("href") || "";
+                if (href.charAt(0) !== "#") return null;
+                var id = href.slice(1);
+                return id ? document.getElementById(id) : null;
+            })
+            .filter(Boolean);
 
-        if (!isHome) {
-            // Páginas de case: "Projetos" fica destacado
+        if (!isHome && !sections.length) {
             links.forEach(function (a) {
                 if ((a.getAttribute("href") || "").indexOf("#projetos") !== -1) {
                     a.classList.add("active");
@@ -240,20 +276,13 @@
             return;
         }
 
-        var sections = links
-            .map(function (a) {
-                var id = (a.getAttribute("href") || "").replace("#", "");
-                return id ? document.getElementById(id) : null;
-            })
-            .filter(Boolean);
-
         function update() {
             var current = "";
             sections.forEach(function (s) {
                 if (window.scrollY >= s.offsetTop - 220) current = s.id;
             });
             links.forEach(function (a) {
-                var on = a.getAttribute("href") === "#" + current;
+                var on = (a.getAttribute("href") || "") === "#" + current;
                 a.classList.toggle("active", on);
                 if (on) a.setAttribute("aria-current", "true");
                 else a.removeAttribute("aria-current");
@@ -268,7 +297,7 @@
         document.querySelectorAll("[data-sh-top]").forEach(function (btn) {
             btn.addEventListener("click", function () {
                 window.scrollTo({ top: 0, behavior: reducedMotion.matches ? "auto" : "smooth" });
-                var logo = document.querySelector(".sh-logo");
+                var logo = document.querySelector(".sh-header .sh-logo, .header .logo, .sh-logo");
                 if (logo) logo.focus({ preventScroll: true });
             });
         });
@@ -313,6 +342,20 @@
         initBackToTop();
 
         setLang(detectLang(), false);
+        updateCurrentYear();
+
+        if ("MutationObserver" in window) {
+            var contentObserver = new MutationObserver(function (mutations) {
+                mutations.forEach(function (mutation) {
+                    Array.prototype.forEach.call(mutation.addedNodes, function (node) {
+                        if (node.nodeType !== Node.ELEMENT_NODE && node.nodeType !== Node.TEXT_NODE) return;
+                        translateTextNodes(node);
+                        translateAttributes(node);
+                    });
+                });
+            });
+            contentObserver.observe(document.body, { childList: true, subtree: true });
+        }
     }
 
     if (document.readyState === "loading") {
@@ -321,4 +364,3 @@
         init();
     }
 })();
-

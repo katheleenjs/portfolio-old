@@ -1,126 +1,31 @@
 document.addEventListener("DOMContentLoaded", () => {
-    const navbar = document.querySelector(".case-navbar");
-    const navLinks = document.querySelectorAll(
-        ".case-navigation a"
+    const prefersReducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
     );
-
-    const sections = document.querySelectorAll(
-        "main section[id]"
-    );
-
-    /* =====================================================
-       NAVBAR AO ROLAR A PÁGINA
-    ===================================================== */
-
-    function handleNavbar() {
-        if (window.scrollY > 40) {
-            navbar.classList.add("scrolled");
-        } else {
-            navbar.classList.remove("scrolled");
-        }
-    }
-
-    window.addEventListener("scroll", handleNavbar);
-
-    handleNavbar();
-
-
-    /* =====================================================
-       LINK ATIVO NA NAVEGAÇÃO
-    ===================================================== */
-
-    function updateActiveLink() {
-        let currentSection = "";
-
-        sections.forEach((section) => {
-            const sectionTop =
-                section.offsetTop - 180;
-
-            const sectionHeight =
-                section.offsetHeight;
-
-            if (
-                window.scrollY >= sectionTop &&
-                window.scrollY <
-                sectionTop + sectionHeight
-            ) {
-                currentSection = section.id;
-            }
-        });
-
-        navLinks.forEach((link) => {
-            link.classList.remove("active");
-
-            if (
-                link.getAttribute("href") ===
-                `#${currentSection}`
-            ) {
-                link.classList.add("active");
-            }
-        });
-    }
-
-    window.addEventListener(
-        "scroll",
-        updateActiveLink
-    );
-
-    updateActiveLink();
-
-
-    /* =====================================================
-       ANIMAÇÃO DE ENTRADA DAS SEÇÕES
-    ===================================================== */
-
     const animatedElements = document.querySelectorAll(
-        `
-        .case-section,
-        .eco30-section,
-        .case-closing,
-        .learning-grid article,
-        .solution-features article,
-        .eco30-card,
-        .version-card,
-        .process-step,
-        .screen-preview
-        `
+        ".case-section, .eco30-section, .case-closing"
     );
 
-    const observer = new IntersectionObserver(
-        (entries) => {
+    if (!prefersReducedMotion.matches && "IntersectionObserver" in window) {
+        document.documentElement.classList.add("eco-reveal-ready");
+
+        const observer = new IntersectionObserver((entries) => {
             entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add(
-                        "is-visible"
-                    );
-
-                    observer.unobserve(
-                        entry.target
-                    );
-                }
+                if (!entry.isIntersecting) return;
+                entry.target.classList.add("is-visible");
+                observer.unobserve(entry.target);
             });
-        },
-        {
-            threshold: 0.12
-        }
-    );
+        }, { threshold: 0.12 });
 
-    animatedElements.forEach((element) => {
-        element.classList.add("reveal");
+        animatedElements.forEach((element) => {
+            element.classList.add("reveal");
+            observer.observe(element);
+        });
+    }
 
-        observer.observe(element);
-    });
-
-
-    /* =====================================================
-       EFEITO NO VISUAL DO HERO
-    ===================================================== */
-
-    const heroVisual = document.querySelector(
-        ".hero-visual"
-    );
-
-    if (heroVisual) {
+    const heroVisual = document.querySelector(".hero-visual");
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+    if (heroVisual && !prefersReducedMotion.matches && finePointer.matches) {
         heroVisual.addEventListener(
             "mousemove",
             (event) => {
@@ -156,18 +61,4 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    /* =====================================================
-       RESPEITA PREFERÊNCIA DE MOVIMENTO REDUZIDO
-    ===================================================== */
-
-    const prefersReducedMotion =
-        window.matchMedia(
-            "(prefers-reduced-motion: reduce)"
-        );
-
-    if (prefersReducedMotion.matches) {
-        animatedElements.forEach((element) => {
-            element.classList.add("is-visible");
-        });
-    }
 });

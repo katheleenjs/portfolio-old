@@ -90,6 +90,8 @@ body.light .dot {
 html {
     scroll-behavior: smooth;
     scroll-padding-top: 120px;
+    overflow-x: hidden;
+    overflow-x: clip;
 }
 
 body {
@@ -1809,8 +1811,8 @@ body.light .floating-card {
 }
 
 @media (max-width:900px) {
-    .header {
-        top: 12px;
+    .process-timeline {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .navbar {
@@ -1935,6 +1937,28 @@ body.light .floating-card {
 }
 
 @media (max-width:600px) {
+    .process-timeline {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    
+    .process-timeline::before {
+        left: 8px;
+        top: 24px;
+        width: 1px;
+        height: calc(100% - 24px);
+    }
+
+    .process-item {
+        min-width: 0;
+        padding: 0 0 32px 32px;
+    }
+
+    .process-item::before {
+        top: 4px;
+        left: 0;
+    }
+
     .hero-left h1 {
         letter-spacing: -2px;
         line-height: 1;
@@ -1970,6 +1994,7 @@ body.light .floating-card {
     }
 
     .section-title h2 {
+        font-size: clamp(2rem, 9vw, 2.8rem);
         letter-spacing: -1px;
     }
 

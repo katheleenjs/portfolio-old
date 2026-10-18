@@ -30,6 +30,16 @@ html[data-theme="light"] {
     --sh-footer-bg: #f4f4f7;
 }
 
+html[data-theme="light"] .sh-footer {
+    --sh-text: #f5f5f5;
+    --sh-muted: #a1a1aa;
+    --sh-border: rgba(255, 255, 255, 0.1);
+    --sh-accent: #8b5cf6;
+    --sh-accent-text: #c4b5fd;
+    --sh-accent-soft: rgba(139, 92, 246, 0.16);
+    --sh-footer-bg: #09090b;
+}
+
 .sh-skip {
     position: fixed;
     top: -64px;
@@ -281,133 +291,293 @@ html[data-theme="light"] .sh-icon-sun {
     position: relative;
     z-index: 2;
     clear: both;
-    padding: 80px 0 32px;
+    isolation: isolate;
+    overflow: hidden;
+    padding: 58px 0 24px;
     background: var(--sh-footer-bg);
     color: var(--sh-text);
     border-top: 1px solid var(--sh-border);
+    font-family: var(--sh-font);
+}
+
+.sh-footer::before {
+    position: absolute;
+    z-index: -1;
+    top: -220px;
+    right: max(-140px, calc((100vw - 1180px) / 2 - 200px));
+    width: clamp(360px, 44vw, 620px);
+    height: clamp(300px, 34vw, 460px);
+    border-radius: 50%;
+    background: radial-gradient(ellipse, var(--sh-accent-soft) 0%, transparent 70%);
+    opacity: 0.42;
+    filter: blur(54px);
+    content: "";
+    pointer-events: none;
+    animation: sh-footer-ambient 18s ease-in-out infinite alternate;
+}
+
+@keyframes sh-footer-ambient {
+    from {
+        transform: translate3d(0, 0, 0) scale(0.96);
+    }
+
+    to {
+        transform: translate3d(-24px, 18px, 0) scale(1.04);
+    }
 }
 
 .sh-footer-inner {
+    position: relative;
+    z-index: 1;
     width: min(1180px, calc(100% - 48px));
     margin: 0 auto;
 }
 
-.sh-footer-top {
-    display: grid;
-    grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
-    gap: 48px;
+.sh-footer-cta {
+    padding-bottom: 38px;
 }
 
-.sh-footer-brand .sh-logo {
-    margin-bottom: 18px;
-}
-
-.sh-footer-brand .sh-brand-name {
-    font-weight: 700;
-    font-size: 1.15rem;
-}
-
-.sh-footer-brand p {
-    max-width: 320px;
-    margin: 0 0 18px;
-    color: var(--sh-muted);
-    font-size: 0.92rem;
-}
-
-.sh-status {
-    display: inline-flex;
+.sh-footer-kicker {
+    display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 6px 14px;
-    border-radius: 999px;
-    border: 1px solid var(--sh-border);
-    font-size: 0.82rem;
-}
-
-.sh-status::before {
-    content: "";
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #22c55e;
-    box-shadow: 0 0 10px rgba(34, 197, 94, 0.7);
-}
-
-.sh-footer h2 {
+    gap: 12px;
     margin: 0 0 18px;
     color: var(--sh-muted);
-    font: 600 0.74rem var(--sh-font);
-    letter-spacing: 0.12em;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
 }
 
-.sh-footer li+li {
-    margin-top: 10px;
+.sh-footer-kicker::before {
+    width: 25px;
+    height: 1px;
+    background: var(--sh-accent);
+    content: "";
 }
 
-.sh-footer-col a {
-    color: var(--sh-text);
-    font-size: 0.95rem;
-    opacity: 0.85;
-    transition: color 0.25s, opacity 0.25s;
-}
-
-.sh-footer-col a:hover,
-.sh-footer-col a[aria-current="page"] {
-    color: var(--sh-accent-text);
-    opacity: 1;
-}
-
-.sh-footer-bottom {
-    margin-top: 64px;
-    padding-top: 26px;
+.sh-footer-cta-row {
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
-    border-top: 1px solid var(--sh-border);
-    color: var(--sh-muted);
-    font-size: 0.85rem;
+    gap: 48px;
 }
 
-.sh-footer-bottom p {
+.sh-footer-copy {
+    max-width: 650px;
+}
+
+.sh-footer-cta h2 {
     margin: 0;
+    color: var(--sh-text);
+    font-size: clamp(1.65rem, 3.1vw, 2.35rem);
+    font-weight: 400;
+    line-height: 1.24;
+    letter-spacing: -0.05em;
+    text-transform: none;
 }
 
-.sh-top {
+.sh-footer-copy p {
+    margin: 10px 0 0;
+    color: var(--sh-muted);
+    font-size: 0.9rem;
+    line-height: 1.55;
+}
+
+.sh-footer-email {
+    position: relative;
+    flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    padding: 10px 18px;
-    border-radius: 999px;
+    padding: 0 0 8px;
+    color: var(--sh-text);
+    font-size: 0.92rem;
+    font-weight: 500;
+    transition: color 0.2s ease;
+}
+
+.sh-footer-email::after {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 1px;
+    background: var(--sh-border);
+    content: "";
+    transform: scaleX(1);
+    transform-origin: left;
+    transition: background 0.2s ease, transform 0.25s ease;
+}
+
+.sh-footer-email:hover {
+    color: var(--sh-accent-text);
+}
+
+.sh-footer-email:hover::after {
+    background: var(--sh-accent);
+    transform: scaleX(0.72);
+}
+
+.sh-footer-email svg {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.22s ease;
+}
+
+.sh-footer-email:hover svg {
+    transform: translateX(4px);
+}
+
+.sh-footer-bottom {
+    min-height: 72px;
+    padding-top: 18px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    align-items: center;
+    gap: 28px;
+    border-top: 1px solid var(--sh-border);
+    color: var(--sh-muted);
+    font-size: 0.8rem;
+}
+
+.sh-footer-signature {
+    width: fit-content;
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    color: var(--sh-text);
+}
+
+.sh-signature-mark {
+    position: relative;
+    width: 34px;
+    height: 34px;
+    display: inline-grid;
+    place-items: center;
     border: 1px solid var(--sh-border);
+    border-color: color-mix(in srgb, var(--sh-accent) 32%, var(--sh-border));
+    border-radius: 50%;
+    color: var(--sh-text);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: -0.06em;
+    transition: border-color 0.25s ease, background 0.25s ease, transform 0.25s ease;
+}
+
+.sh-signature-mark::after {
+    position: absolute;
+    inset: 3px;
+    border: 1px solid var(--sh-border);
+    border-radius: inherit;
+    content: "";
+    pointer-events: none;
+    transition: border-color 0.25s ease, inset 0.25s ease;
+}
+
+.sh-footer-signature:hover .sh-signature-mark {
+    border-color: var(--sh-accent);
+    background: var(--sh-accent-soft);
+    transform: rotate(-6deg);
+}
+
+.sh-footer-signature:hover .sh-signature-mark::after {
+    inset: 2px;
+    border-color: color-mix(in srgb, var(--sh-accent) 45%, transparent);
+}
+
+.sh-signature-name {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+}
+
+.sh-signature-role {
+    display: block;
+    margin-top: 4px;
+    color: var(--sh-muted);
+    font-size: 0.72rem;
+    letter-spacing: 0.015em;
+}
+
+.sh-footer-socials {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+}
+
+.sh-footer-socials a {
+    position: relative;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    color: var(--sh-muted);
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.sh-footer-socials a::after {
+    position: absolute;
+    right: 0;
+    bottom: 7px;
+    left: 0;
+    height: 1px;
+    background: var(--sh-accent);
+    content: "";
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.22s ease;
+}
+
+.sh-footer-socials a:hover {
+    color: var(--sh-text);
+    transform: translateY(-1px);
+}
+
+.sh-footer-socials a:hover::after {
+    transform: scaleX(1);
+}
+
+.sh-copyright {
+    margin: 0;
+    white-space: nowrap;
+}
+
+.sh-top {
+    width: 42px;
+    height: 42px;
+    display: inline-grid;
+    place-items: center;
+    border: 1px solid var(--sh-border);
+    border-radius: 12px;
     background: transparent;
     color: var(--sh-text);
-    font: 500 0.88rem var(--sh-font);
     cursor: pointer;
-    transition: background 0.3s, border-color 0.3s, transform 0.3s;
+    transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
 .sh-top:hover {
-    background: var(--sh-accent-soft);
     border-color: var(--sh-accent);
+    background: var(--sh-accent-soft);
+    color: var(--sh-accent-text);
     transform: translateY(-2px);
 }
 
 .sh-top svg {
-    width: 16px;
-    height: 16px;
+    transition: transform 0.22s ease;
+}
+
+.sh-top:hover svg {
+    transform: translateY(-2px);
+}
+
+.sh-top svg {
+    width: 18px;
+    height: 18px;
 }
 
 /* ---------- RESPONSIVO ---------- */
-@media (max-width: 960px) {
-    .sh-footer-top {
-        grid-template-columns: 1fr 1fr;
-        gap: 40px;
-    }
-}
-
 @media (max-width: 900px) {
     .sh-header {
         top: 12px;
@@ -472,17 +642,62 @@ html[data-theme="light"] .sh-icon-sun {
 
 @media (max-width: 560px) {
     .sh-footer {
-        padding-top: 60px;
+        padding: 32px 0 18px;
     }
 
-    .sh-footer-top {
-        grid-template-columns: 1fr;
-        gap: 36px;
+    .sh-footer-inner {
+        width: min(100% - 36px, 1180px);
+    }
+
+    .sh-footer-cta {
+        padding-bottom: 25px;
+    }
+
+    .sh-footer-kicker {
+        margin-bottom: 14px;
+    }
+
+    .sh-footer-cta-row {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .sh-footer-copy {
+        max-width: 32ch;
+    }
+
+    .sh-footer-cta h2 {
+        font-size: clamp(1.4rem, 6.5vw, 1.75rem);
     }
 
     .sh-footer-bottom {
-        flex-direction: column;
-        align-items: flex-start;
+        min-height: 0;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px 14px;
+        padding-top: 14px;
+    }
+
+    .sh-footer-socials {
+        grid-column: 1;
+        grid-row: 2;
+        gap: 20px;
+    }
+
+    .sh-copyright {
+        grid-column: 1;
+        grid-row: 3;
+        white-space: normal;
+    }
+
+    .sh-top {
+        grid-column: 2;
+        grid-row: 1 / span 3;
+        align-self: center;
+    }
+
+    .sh-footer-socials a {
+        min-height: 44px;
     }
 
     .sh-lang button {
@@ -497,10 +712,26 @@ html[data-theme="light"] .sh-icon-sun {
 
 @media (prefers-reduced-motion: reduce) {
 
+    html {
+        scroll-behavior: auto !important;
+    }
+
     .sh-nav,
     .sh-menu,
     .sh-top,
-    .sh-theme {
+    .sh-theme,
+    .sh-footer-email,
+    .sh-footer-email svg,
+    .sh-footer-email::after,
+    .sh-footer-socials a,
+    .sh-footer-socials a::after,
+    .sh-signature-mark,
+    .sh-signature-mark::after,
+    .sh-top svg {
         transition: none;
+    }
+
+    .sh-footer::before {
+        animation: none;
     }
 }

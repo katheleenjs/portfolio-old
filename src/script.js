@@ -48,52 +48,6 @@ const observer = new IntersectionObserver((entries) => {
 
 reveals.forEach(item => observer.observe(item));
 
-const toggle = document.getElementById("theme-toggle");
-const icon = toggle.querySelector("i");
-
-// Recupera o tema salvo
-const savedTheme = localStorage.getItem("theme");
-
-// Se o usuário já escolheu o tema claro
-if (savedTheme === "light") {
-
-    document.body.classList.add("light");
-
-    icon.classList.remove("fa-moon");
-    icon.classList.add("fa-sun");
-
-} else {
-
-    document.body.classList.remove("light");
-
-    icon.classList.remove("fa-sun");
-    icon.classList.add("fa-moon");
-
-}
-
-// Clique no botão
-toggle.addEventListener("click", () => {
-
-    document.body.classList.toggle("light");
-
-    if (document.body.classList.contains("light")) {
-
-        localStorage.setItem("theme", "light");
-
-        icon.classList.remove("fa-moon");
-        icon.classList.add("fa-sun");
-
-    } else {
-
-        localStorage.setItem("theme", "dark");
-
-        icon.classList.remove("fa-sun");
-        icon.classList.add("fa-moon");
-
-    }
-
-});
-
 const navbar = document.querySelector(".navbar");
 
 window.addEventListener("scroll", () => {

@@ -5,7 +5,7 @@
 
 # Portfólio
 
-Meu portfólio pessoal desenvolvido para apresentar meus projetos, habilidades e evolução como Product Designer e Front-end Developer.
+Meu portfólio pessoal desenvolvido para apresentar meus projetos, habilidades e evolução como UX, Product Designer e Front-end Developer.
 
 ## ✨ Sobre
 
@@ -23,9 +23,11 @@ Além de apresentar meus projetos, ele também demonstra minha evolução em des
 
 ## 🎨 Funcionalidades
 
+- Interface em português brasileiro, inglês e espanhol, com idioma preservado entre páginas
 - Layout responsivo
 - Navegação suave
 - Navbar com seção ativa
+- Navegação e footer consistentes, com controle acessível de voltar ao topo
 - Animações ao rolar a página
 - Microinterações
 - Glow interativo que acompanha o cursor
@@ -35,6 +37,7 @@ Além de apresentar meus projetos, ele também demonstra minha evolução em des
 
 - Fake Fraud
 - EcoViva
+- SN
 - Portfolio
 - Learning Journal
 
